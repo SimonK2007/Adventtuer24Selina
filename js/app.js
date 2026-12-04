@@ -860,6 +860,12 @@
           ribbon.classList.remove('active');
         }
       });
+
+      if (pageIndex === 3 && window.AdventEasterEggs && window.AdventEasterEggs.refreshScratchCard) {
+        setTimeout(function () {
+          window.AdventEasterEggs.refreshScratchCard();
+        }, 40);
+      }
     },
 
     nextPage: function () {
@@ -918,22 +924,22 @@
       var startTime = 0;
 
       bookContainer.addEventListener('touchstart', function (e) {
-        if (e.target && e.target.closest('.book-ribbons-bar')) {
-          startX = null;
-          startY = null;
-          return;
-        }
-        if (document.querySelector('.scrapbook-modal.is-open') || document.querySelector('#bear-hug-overlay.is-active')) {
-          startX = null;
-          startY = null;
-          return;
-        }
-        if (e.touches.length === 1) {
-          startX = e.touches[0].clientX;
-          startY = e.touches[0].clientY;
-          startTime = Date.now();
-        }
-      }, { passive: true });
+          if (e.target && (e.target.closest('.book-ribbons-bar') || e.target.closest('.polaroid-photo-area[data-multi="true"]'))) {
+            startX = null;
+            startY = null;
+            return;
+          }
+          if (document.querySelector('.scrapbook-modal.is-open') || document.querySelector('#bear-hug-overlay.is-active')) {
+            startX = null;
+            startY = null;
+            return;
+          }
+          if (e.touches.length === 1) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            startTime = Date.now();
+          }
+        }, { passive: true });
 
       bookContainer.addEventListener('touchend', function (e) {
         if (startX === null || startY === null) return;
@@ -999,6 +1005,45 @@
       if (closingEl) closingEl.textContent = letterData.closing;
       if (signatureEl) signatureEl.textContent = letterData.signature;
       if (psEl) psEl.textContent = letterData.ps;
+
+      // Persönlicher Notizzettel unter dem Brief
+      var noteInput = document.getElementById('personal-note-input');
+      var savedBadge = document.getElementById('personal-note-saved');
+      var sendNoteBtn = document.getElementById('personal-note-send-btn');
+      var waNum = (this.cfg.emergency && this.cfg.emergency.whatsappNumber) || '';
+      var saveTimeout = null;
+
+      function syncNoteSendBtn(val) {
+        if (!sendNoteBtn) return;
+        var trimmed = (val || '').trim();
+        if (trimmed.length > 0) {
+          var msg = '💌 Kleine Notiz aus meinem 24. Türchen:\n\n„' + trimmed + '“ ❤️';
+          sendNoteBtn.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg);
+          sendNoteBtn.classList.remove('hidden');
+        } else {
+          sendNoteBtn.classList.add('hidden');
+        }
+      }
+
+      if (noteInput) {
+        var existingNote = window.AdventStorage.getPersonalNote();
+        noteInput.value = existingNote;
+        syncNoteSendBtn(existingNote);
+
+        noteInput.addEventListener('input', function () {
+          var val = noteInput.value;
+          window.AdventStorage.savePersonalNote(val);
+          syncNoteSendBtn(val);
+
+          if (savedBadge) {
+            savedBadge.classList.add('visible');
+            if (saveTimeout) clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(function () {
+              savedBadge.classList.remove('visible');
+            }, 1500);
+          }
+        });
+      }
     },
 
     // 7.2 & 7.3 Seiten 2 & 3: Polaroids (aufgeteilt auf 2 Seiten für Mobile!)
@@ -1017,28 +1062,53 @@
     fillPolaroidGrid: function (gridEl, list) {
       var self = this;
       gridEl.innerHTML = '';
+      gridEl.className = 'polaroids-mobile-stack';
 
       list.forEach(function (item) {
         var card = document.createElement('div');
         card.className = 'polaroid-card';
         card.style.setProperty('--card-rotation', (item.rotation || 0) + 'deg');
 
+        var photos = (item.photos && item.photos.length)
+          ? item.photos
+          : [{ emoji: item.frontEmoji || '📷', src: item.photoSrc || '' }];
+        var isMulti = photos.length > 1;
         var tapeEggAttr = item.secretEggClue ? ' data-egg-trigger="egg-pin" title="Klick auf das Band..."' : '';
+
+        var slidesHtml = '';
+        photos.forEach(function (ph, idx) {
+          var mediaHtml = ph.src
+            ? '<img class="polaroid-photo-img" src="' + ph.src + '" alt="' + (ph.caption || item.title) + '" loading="lazy" draggable="false">'
+            : '<span class="photo-emoji">' + (ph.emoji || '📷') + '</span>';
+          var capHtml = ph.caption ? '<span class="mini-slide-caption">' + ph.caption + '</span>' : '';
+          slidesHtml +=
+            '<div class="mini-collage-slide" data-slide-idx="' + idx + '" data-stack-pos="' + idx + '">' +
+              mediaHtml +
+              capHtml +
+            '</div>';
+        });
+
+        var multiOverlayHtml = isMulti
+          ? '<div class="mini-collage-badge">1 / ' + photos.length + '</div>' +
+            '<button type="button" class="mini-collage-arrow prev" aria-label="Vorheriges Foto">‹</button>' +
+            '<button type="button" class="mini-collage-arrow next" aria-label="Nächstes Foto">›</button>'
+          : '';
 
         card.innerHTML =
           '<div class="polaroid-inner">' +
             '<div class="washi-tape ' + (item.tapeColor || 'rose') + '"' + tapeEggAttr + '></div>' +
             // Vorderseite
             '<div class="polaroid-face polaroid-front">' +
-              '<div class="polaroid-photo-area">' +
-                '<span class="photo-emoji">' + (item.frontEmoji || '📷') + '</span>' +
+              '<div class="polaroid-photo-area"' + (isMulti ? ' data-multi="true"' : '') + '>' +
+                '<div class="mini-collage-stage">' + slidesHtml + '</div>' +
+                multiOverlayHtml +
               '</div>' +
               '<div class="polaroid-caption">' +
                 '<h4 class="polaroid-title">' + item.title + '</h4>' +
                 '<p class="polaroid-text">' + item.frontCaption + '</p>' +
                 '<div class="polaroid-date-tag">' + item.date + '</div>' +
               '</div>' +
-              '<div class="polaroid-flip-hint">↻ Tippen zum Umdrehen</div>' +
+              '<div class="polaroid-flip-hint">' + (isMulti ? '👈 Bild wischen • ↻ Tippen: Rückseite' : '↻ Tippen zum Umdrehen') + '</div>' +
             '</div>' +
             // Rückseite
             '<div class="polaroid-face polaroid-back">' +
@@ -1052,8 +1122,147 @@
             '</div>' +
           '</div>';
 
+        var suppressNextFlip = false;
+
+        if (isMulti) {
+          var photoArea = card.querySelector('.polaroid-photo-area');
+          var slideEls = Array.prototype.slice.call(card.querySelectorAll('.mini-collage-slide'));
+          var badgeEl = card.querySelector('.mini-collage-badge');
+          var prevArrow = card.querySelector('.mini-collage-arrow.prev');
+          var nextArrow = card.querySelector('.mini-collage-arrow.next');
+          var order = photos.map(function (_, i) { return i; });
+          var animatingSlide = false;
+
+          function updateSlidePositions() {
+            order.forEach(function (slideIdx, pos) {
+              var el = slideEls[slideIdx];
+              if (!el) return;
+              el.setAttribute('data-stack-pos', pos);
+              el.style.transition = '';
+              el.style.transform = '';
+              el.style.opacity = '';
+              el.style.zIndex = Math.max(1, 20 - pos);
+            });
+            if (badgeEl) {
+              badgeEl.textContent = (order[0] + 1) + ' / ' + photos.length;
+            }
+          }
+
+          function cycleSlideNext(dir) {
+            if (animatingSlide) return;
+            animatingSlide = true;
+            var frontEl = slideEls[order[0]];
+            var flyX = dir >= 0 ? '110%' : '-110%';
+            var flyRot = dir >= 0 ? '8deg' : '-8deg';
+            frontEl.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
+            frontEl.style.transform = 'translate3d(' + flyX + ', 6px, 0) rotate(' + flyRot + ')';
+            frontEl.style.opacity = '0';
+            self.sound.playPageTurn();
+
+            setTimeout(function () {
+              order.push(order.shift());
+              updateSlidePositions();
+              animatingSlide = false;
+            }, 210);
+          }
+
+          function cycleSlidePrev() {
+            if (animatingSlide) return;
+            animatingSlide = true;
+            order.unshift(order.pop());
+            updateSlidePositions();
+            self.sound.playPageTurn();
+            setTimeout(function () {
+              animatingSlide = false;
+            }, 180);
+          }
+
+          if (prevArrow) {
+            prevArrow.addEventListener('click', function (e) {
+              e.stopPropagation();
+              cycleSlidePrev();
+            });
+          }
+          if (nextArrow) {
+            nextArrow.addEventListener('click', function (e) {
+              e.stopPropagation();
+              cycleSlideNext(1);
+            });
+          }
+
+          var sStartX = 0;
+          var sStartY = 0;
+          var sDx = 0;
+          var sDragging = false;
+          var sActive = false;
+
+          function slideStart(cx, cy, target) {
+            if (animatingSlide || card.classList.contains('is-flipped')) return;
+            if (target && target.closest('.mini-collage-arrow')) return;
+            sActive = true;
+            sDragging = false;
+            sStartX = cx;
+            sStartY = cy;
+            sDx = 0;
+          }
+
+          function slideMove(cx, cy, e) {
+            if (!sActive) return;
+            sDx = cx - sStartX;
+            var sDy = cy - sStartY;
+            if (!sDragging && Math.abs(sDx) > 8 && Math.abs(sDx) > Math.abs(sDy)) {
+              sDragging = true;
+              suppressNextFlip = true;
+              slideEls[order[0]].style.transition = 'none';
+            }
+            if (sDragging) {
+              if (e && e.cancelable) e.preventDefault();
+              var rot = Math.max(-10, Math.min(10, sDx * 0.04));
+              slideEls[order[0]].style.transform = 'translate3d(' + sDx + 'px, 0, 0) rotate(' + rot + 'deg)';
+            }
+          }
+
+          function slideEnd() {
+            if (!sActive) return;
+            sActive = false;
+            if (sDragging) {
+              sDragging = false;
+              if (Math.abs(sDx) > 40) {
+                cycleSlideNext(sDx);
+              } else {
+                var frontEl = slideEls[order[0]];
+                frontEl.style.transition = 'transform 0.22s ease';
+                frontEl.style.transform = '';
+              }
+              setTimeout(function () { suppressNextFlip = false; }, 60);
+            }
+          }
+
+          photoArea.addEventListener('touchstart', function (e) {
+            if (e.touches.length === 1) slideStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+          }, { passive: true });
+          photoArea.addEventListener('touchmove', function (e) {
+            if (e.touches.length === 1) slideMove(e.touches[0].clientX, e.touches[0].clientY, e);
+          }, { passive: false });
+          photoArea.addEventListener('touchend', function () { slideEnd(); }, { passive: true });
+
+          photoArea.addEventListener('mousedown', function (e) {
+            if (e.button === 0) slideStart(e.clientX, e.clientY, e.target);
+          });
+          window.addEventListener('mousemove', function (e) {
+            if (sActive) slideMove(e.clientX, e.clientY, e);
+          });
+          window.addEventListener('mouseup', function () {
+            if (sActive) slideEnd();
+          });
+
+          updateSlidePositions();
+        }
+
         card.addEventListener('click', function (e) {
           if (e.target.closest('[data-egg-trigger="egg-pin"]')) return;
+          if (e.target.closest('.mini-collage-arrow')) return;
+          if (suppressNextFlip) return;
           self.sound.playTick();
           card.classList.toggle('is-flipped');
         });
@@ -1062,527 +1271,530 @@
       });
     },
 
-    // 7.4 Seite 4: Gutscheine (Smartphone-Tickets)
-    renderVouchers: function () {
-      var self = this;
-      var list = this.cfg.vouchers || [];
-      var container = document.getElementById('vouchers-mobile-list');
-      if (!container) return;
+        // 7.4 Seite 4: Gutscheine (Smartphone-Tickets)
+        renderVouchers: function () {
+          var self = this;
+          var list = this.cfg.vouchers || [];
+          var container = document.getElementById('vouchers-mobile-list');
+          if (!container) return;
 
-      container.innerHTML = '';
+          container.innerHTML = '';
 
-      list.forEach(function (v) {
-        var isRedeemed = window.AdventStorage.isVoucherRedeemed(v.id);
-        var info = window.AdventStorage.getRedeemedVoucherInfo(v.id);
+          list.forEach(function (v) {
+            var isRedeemed = window.AdventStorage.isVoucherRedeemed(v.id);
+            var info = window.AdventStorage.getRedeemedVoucherInfo(v.id);
 
-        var card = document.createElement('div');
-        card.className = 'voucher-card' + (isRedeemed ? ' is-redeemed' : '');
-        card.id = 'voucher-card-' + v.id;
+            var card = document.createElement('div');
+            card.className = 'voucher-card' + (isRedeemed ? ' is-redeemed' : '');
+            card.id = 'voucher-card-' + v.id;
 
-        card.innerHTML =
-          '<div class="voucher-top">' +
-            '<div class="voucher-icon-badge">' + v.icon + '</div>' +
-            '<div class="voucher-meta">' +
+            card.innerHTML =
+              '<div class="voucher-top">' +
+              '<div class="voucher-icon-badge">' + v.icon + '</div>' +
+              '<div class="voucher-meta">' +
               '<span class="voucher-category">' + v.category + '</span>' +
               '<h4 class="voucher-title">' + v.title + '</h4>' +
-            '</div>' +
-            '<span class="voucher-tag">' + v.badge + '</span>' +
-          '</div>' +
-          '<div class="voucher-perforation"></div>' +
-          '<div class="voucher-bottom">' +
-            '<p class="voucher-desc">' + v.description + '</p>' +
-            '<div class="voucher-action-row">' +
+              '</div>' +
+              '<span class="voucher-tag">' + v.badge + '</span>' +
+              '</div>' +
+              '<div class="voucher-perforation"></div>' +
+              '<div class="voucher-bottom">' +
+              '<p class="voucher-desc">' + v.description + '</p>' +
+              '<div class="voucher-action-row">' +
               '<span class="voucher-validity">⏱️ ' + v.validUntil + '</span>' +
               '<button class="voucher-redeem-btn" ' + (isRedeemed ? 'disabled' : '') + '>' +
-                (isRedeemed ? '✓ Eingelöst' : 'Jetzt einlösen') +
+              (isRedeemed ? '✓ Eingelöst' : 'Jetzt einlösen') +
               '</button>' +
-            '</div>' +
-            (isRedeemed ? '<button class="voucher-undo-btn">Wieder freigeben</button>' : '') +
-          '</div>' +
-          // Vintage-Stempel
-          '<div class="vintage-stamp ' + (isRedeemed ? 'visible' : '') + '">' +
-            '<span class="stamp-border">' +
+              '</div>' +
+              (isRedeemed ? '<button class="voucher-undo-btn">Wieder freigeben</button>' : '') +
+              '</div>' +
+              // Vintage-Stempel
+              '<div class="vintage-stamp ' + (isRedeemed ? 'visible' : '') + '">' +
+              '<span class="stamp-border">' +
               '<span class="stamp-text">EINGELÖST</span>' +
               '<span class="stamp-date">' + (info ? info.redeemedAt : '24.12.2026') + '</span>' +
-            '</span>' +
-          '</div>';
+              '</span>' +
+              '</div>';
 
-        var redeemBtn = card.querySelector('.voucher-redeem-btn');
-        if (redeemBtn && !isRedeemed) {
-          redeemBtn.addEventListener('click', function () {
-            self.redeemVoucherAction(v, card);
-          });
-        }
-
-        var undoBtn = card.querySelector('.voucher-undo-btn');
-        if (undoBtn) {
-          undoBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            window.AdventStorage.unredeemVoucher(v.id);
-            self.sound.playTick();
-            self.renderVouchers();
-          });
-        }
-
-        container.appendChild(card);
-      });
-    },
-
-    redeemVoucherAction: function (v, card) {
-      var self = this;
-      var success = window.AdventStorage.redeemVoucher(v.id);
-      if (!success) return;
-
-      this.sound.playStamp();
-      var rect = card.getBoundingClientRect();
-      ParticleSystem.burst(50, rect.left + rect.width / 2, rect.top + rect.height / 2);
-
-      card.classList.add('stamping');
-      setTimeout(function () {
-        self.renderVouchers();
-        self.showRedeemNotification(v);
-      }, 350);
-    },
-
-    showRedeemNotification: function (v) {
-      var modal = document.getElementById('redeem-confirm-modal');
-      if (!modal) return;
-
-      var titleEl = modal.querySelector('.modal-voucher-title');
-      var descEl = modal.querySelector('.modal-voucher-desc');
-      if (titleEl) titleEl.textContent = v.title;
-      if (descEl) descEl.textContent = 'Gutschein erfolgreich eingelöst! Zeige ihn mir einfach vor – dein Wunsch wird erfüllt ❤️';
-
-      modal.classList.add('is-open');
-    },
-
-    // 7.5 Seite 5: Date-Night-Generator (erweiterte riesige Liste)
-    buildDateWhatsAppUrl: function (dateObj) {
-      var waNum = (this.cfg.emergency && this.cfg.emergency.whatsappNumber) || '';
-      var msg =
-        'Hey Simon! 🎲💖 Ich habe unser nächstes Date ausgelost:\n\n' +
-        '✨ Aktivität: ' + dateObj.activity.emoji + ' ' + dateObj.activity.text + '\n' +
-        '🍽️ Essen: ' + dateObj.food.emoji + ' ' + dateObj.food.text + '\n' +
-        '🕯️ Vibe: ' + dateObj.vibe.emoji + ' ' + dateObj.vibe.text + '\n\n' +
-        'Wann machen wir das? 😍';
-      return 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg);
-    },
-
-    renderDateNightGenerator: function () {
-      var self = this;
-      var genData = this.cfg.dateNightGenerator;
-      if (!genData) return;
-
-      var actEl = document.getElementById('dn-activity-text');
-      var foodEl = document.getElementById('dn-food-text');
-      var vibeEl = document.getElementById('dn-vibe-text');
-      var spinBtn = document.getElementById('spin-date-btn');
-      var saveBtn = document.getElementById('save-date-btn');
-      var shareWaBtn = document.getElementById('share-date-wa-btn');
-      var savedCard = document.getElementById('saved-date-card');
-
-      var currentRoll = null;
-
-      var saved = window.AdventStorage.getSavedDateNight();
-      if (saved && savedCard) {
-        this.displaySavedDate(saved);
-      }
-
-      if (spinBtn) {
-        spinBtn.addEventListener('click', function () {
-          self.rollDateNight(genData, actEl, foodEl, vibeEl, function (result) {
-            currentRoll = result;
-            if (saveBtn) saveBtn.classList.remove('hidden');
-            if (shareWaBtn) {
-              shareWaBtn.href = self.buildDateWhatsAppUrl(result);
-              shareWaBtn.classList.remove('hidden');
+            var redeemBtn = card.querySelector('.voucher-redeem-btn');
+            if (redeemBtn && !isRedeemed) {
+              redeemBtn.addEventListener('click', function () {
+                self.redeemVoucherAction(v, card);
+              });
             }
+
+            var undoBtn = card.querySelector('.voucher-undo-btn');
+            if (undoBtn) {
+              undoBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                window.AdventStorage.unredeemVoucher(v.id);
+                self.sound.playTick();
+                self.renderVouchers();
+              });
+            }
+
+            container.appendChild(card);
           });
-        });
-      }
+        },
 
-      if (saveBtn) {
-        saveBtn.addEventListener('click', function () {
-          if (!currentRoll) return;
-          window.AdventStorage.saveDateNight(currentRoll);
-          self.sound.playChime();
-          ParticleSystem.burst(50);
-          self.displaySavedDate(currentRoll);
-          saveBtn.classList.add('hidden');
-        });
-      }
-    },
+        redeemVoucherAction: function (v, card) {
+          var self = this;
+          var success = window.AdventStorage.redeemVoucher(v.id);
+          if (!success) return;
 
-    rollDateNight: function (genData, actEl, foodEl, vibeEl, onComplete) {
-      var self = this;
-      var activities = genData.activities || [];
-      var foods = genData.food || [];
-      var vibes = genData.vibes || [];
+          this.sound.playStamp();
+          var rect = card.getBoundingClientRect();
+          ParticleSystem.burst(50, rect.left + rect.width / 2, rect.top + rect.height / 2);
 
-      var spinBtn = document.getElementById('spin-date-btn');
-      if (spinBtn) spinBtn.disabled = true;
+          card.classList.add('stamping');
+          setTimeout(function () {
+            self.renderVouchers();
+            self.showRedeemNotification(v);
+          }, 350);
+        },
 
-      var step = 0;
-      var maxSteps = 16;
-      var intervalTime = 50;
+        showRedeemNotification: function (v) {
+          var modal = document.getElementById('redeem-confirm-modal');
+          if (!modal) return;
 
-      function stepRoll() {
-        var rAct = activities[Math.floor(Math.random() * activities.length)];
-        var rFood = foods[Math.floor(Math.random() * foods.length)];
-        var rVibe = vibes[Math.floor(Math.random() * vibes.length)];
+          var titleEl = modal.querySelector('.modal-voucher-title');
+          var descEl = modal.querySelector('.modal-voucher-desc');
+          if (titleEl) titleEl.textContent = v.title;
+          if (descEl) descEl.textContent = 'Gutschein erfolgreich eingelöst! Zeige ihn mir einfach vor – dein Wunsch wird erfüllt ❤️';
 
-        if (actEl) actEl.innerHTML = '<span class="roll-emoji">' + rAct.emoji + '</span> ' + rAct.text;
-        if (foodEl) foodEl.innerHTML = '<span class="roll-emoji">' + rFood.emoji + '</span> ' + rFood.text;
-        if (vibeEl) vibeEl.innerHTML = '<span class="roll-emoji">' + rVibe.emoji + '</span> ' + rVibe.text;
+          modal.classList.add('is-open');
+        },
 
-        self.sound.playTick();
+        // 7.5 Seite 5: Date-Night-Generator (erweiterte riesige Liste)
+        buildDateWhatsAppUrl: function (dateObj) {
+          var waNum = (this.cfg.emergency && this.cfg.emergency.whatsappNumber) || '';
+          var msg =
+            'Hey Simon! 🎲💖 Ich habe unser nächstes Date ausgelost:\n\n' +
+            '✨ Aktivität: ' + dateObj.activity.emoji + ' ' + dateObj.activity.text + '\n' +
+            '🍽️ Essen: ' + dateObj.food.emoji + ' ' + dateObj.food.text + '\n' +
+            '🕯️ Vibe: ' + dateObj.vibe.emoji + ' ' + dateObj.vibe.text + '\n\n' +
+            'Wann machen wir das? 😍';
+          return 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg);
+        },
 
-        step++;
-        if (step < maxSteps) {
-          setTimeout(stepRoll, intervalTime + step * 10);
-        } else {
-          if (spinBtn) spinBtn.disabled = false;
-          self.sound.playChime();
-          ParticleSystem.burst(40);
-          if (onComplete) {
-            onComplete({
-              activity: rAct,
-              food: rFood,
-              vibe: rVibe,
-              dateStr: new Date().toLocaleDateString('de-DE')
+        renderDateNightGenerator: function () {
+          var self = this;
+          var genData = this.cfg.dateNightGenerator;
+          if (!genData) return;
+
+          var actEl = document.getElementById('dn-activity-text');
+          var foodEl = document.getElementById('dn-food-text');
+          var vibeEl = document.getElementById('dn-vibe-text');
+          var spinBtn = document.getElementById('spin-date-btn');
+          var saveBtn = document.getElementById('save-date-btn');
+          var shareWaBtn = document.getElementById('share-date-wa-btn');
+          var savedCard = document.getElementById('saved-date-card');
+
+          var currentRoll = null;
+
+          var saved = window.AdventStorage.getSavedDateNight();
+          if (saved && savedCard) {
+            this.displaySavedDate(saved);
+          }
+
+          if (spinBtn) {
+            spinBtn.addEventListener('click', function () {
+              self.rollDateNight(genData, actEl, foodEl, vibeEl, function (result) {
+                currentRoll = result;
+                if (saveBtn) saveBtn.classList.remove('hidden');
+                if (shareWaBtn) {
+                  shareWaBtn.href = self.buildDateWhatsAppUrl(result);
+                  shareWaBtn.classList.remove('hidden');
+                }
+              });
             });
           }
-        }
-      }
 
-      stepRoll();
-    },
-
-    displaySavedDate: function (dateObj) {
-      var savedCard = document.getElementById('saved-date-card');
-      if (!savedCard) return;
-
-      savedCard.innerHTML =
-        '<div class="saved-date-header">' +
-          '<span class="pin-icon">📌</span>' +
-          '<h4>Unser vorgemerkter Date-Plan</h4>' +
-          '<button id="clear-saved-date-btn" class="clear-btn" title="Löschen">&times;</button>' +
-        '</div>' +
-        '<ul class="saved-date-list">' +
-          '<li><strong>Aktivität:</strong> ' + dateObj.activity.emoji + ' ' + dateObj.activity.text + '</li>' +
-          '<li><strong>Essen:</strong> ' + dateObj.food.emoji + ' ' + dateObj.food.text + '</li>' +
-          '<li><strong>Vibe:</strong> ' + dateObj.vibe.emoji + ' ' + dateObj.vibe.text + '</li>' +
-        '</ul>' +
-        '<a href="' + this.buildDateWhatsAppUrl(dateObj) + '" target="_blank" rel="noopener noreferrer" class="btn-whatsapp saved-date-wa-btn">💬 Date-Plan an Simon schicken</a>';
-
-      savedCard.classList.remove('hidden');
-
-      var self = this;
-      var clearBtn = document.getElementById('clear-saved-date-btn');
-      if (clearBtn) {
-        clearBtn.addEventListener('click', function () {
-          window.AdventStorage.saveDateNight(null);
-          savedCard.classList.add('hidden');
-          self.sound.playTick();
-        });
-      }
-    },
-
-    // 7.6 Seite 6: Beziehungs-Quiz
-    renderQuiz: function () {
-      var self = this;
-      var quizData = this.cfg.quiz;
-      if (!quizData) return;
-
-      var container = document.getElementById('quiz-container');
-      if (!container) return;
-
-      var state = window.AdventStorage.getQuizState();
-      var questions = quizData.questions || [];
-
-      container.innerHTML = '';
-      var allCorrect = true;
-
-      questions.forEach(function (q, qIndex) {
-        var card = document.createElement('div');
-        card.className = 'quiz-question-card';
-        card.id = 'quiz-q-' + qIndex;
-
-        var selectedAnswer = state.answers ? state.answers[qIndex] : undefined;
-        var isAnswered = selectedAnswer !== undefined;
-        var isCorrect = isAnswered && selectedAnswer === q.correctIndex;
-
-        if (!isCorrect) allCorrect = false;
-
-        var optionsHtml = '';
-        q.options.forEach(function (opt, optIndex) {
-          var isThisSelected = selectedAnswer === optIndex;
-          var statusClass = '';
-          if (isAnswered) {
-            if (optIndex === q.correctIndex) statusClass = 'correct-opt';
-            else if (isThisSelected) statusClass = 'wrong-opt';
+          if (saveBtn) {
+            saveBtn.addEventListener('click', function () {
+              if (!currentRoll) return;
+              window.AdventStorage.saveDateNight(currentRoll);
+              self.sound.playChime();
+              ParticleSystem.burst(50);
+              self.displaySavedDate(currentRoll);
+              saveBtn.classList.add('hidden');
+            });
           }
+        },
 
-          optionsHtml +=
-            '<button class="quiz-option-btn ' + statusClass + '" data-q="' + qIndex + '" data-opt="' + optIndex + '">' +
-              '<span class="option-marker">' + String.fromCharCode(65 + optIndex) + '</span>' +
-              '<span class="option-text">' + opt + '</span>' +
-            '</button>';
-        });
+        rollDateNight: function (genData, actEl, foodEl, vibeEl, onComplete) {
+          var self = this;
+          var activities = genData.activities || [];
+          var foods = genData.food || [];
+          var vibes = genData.vibes || [];
 
-        var feedbackHtml = '';
-        if (isAnswered) {
-          feedbackHtml =
-            '<div class="quiz-feedback ' + (isCorrect ? 'is-correct' : 'is-wrong') + '">' +
-              '<span class="feedback-icon">' + (isCorrect ? '❤️' : '💭') + '</span> ' +
-              '<span class="feedback-text">' + (isCorrect ? q.sweetReaction : 'Fast! Probier es noch einmal – ich weiß, dass du es weißt!') + '</span>' +
-            '</div>';
-        }
+          var spinBtn = document.getElementById('spin-date-btn');
+          if (spinBtn) spinBtn.disabled = true;
 
-        card.innerHTML =
-          '<div class="quiz-q-header">' +
-            '<span class="quiz-q-number">Frage ' + (qIndex + 1) + ' von ' + questions.length + '</span>' +
-          '</div>' +
-          '<h4 class="quiz-q-title">' + q.question + '</h4>' +
-          '<div class="quiz-options-group">' + optionsHtml + '</div>' +
-          '<div class="feedback-slot">' + feedbackHtml + '</div>';
+          var step = 0;
+          var maxSteps = 16;
+          var intervalTime = 50;
 
-        var btns = card.querySelectorAll('.quiz-option-btn');
-        btns.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var chosenOpt = parseInt(btn.getAttribute('data-opt'), 10);
-            self.handleQuizAnswer(qIndex, chosenOpt);
-          });
-        });
+          function stepRoll() {
+            var rAct = activities[Math.floor(Math.random() * activities.length)];
+            var rFood = foods[Math.floor(Math.random() * foods.length)];
+            var rVibe = vibes[Math.floor(Math.random() * vibes.length)];
 
-        container.appendChild(card);
-      });
+            if (actEl) actEl.innerHTML = '<span class="roll-emoji">' + rAct.emoji + '</span> ' + rAct.text;
+            if (foodEl) foodEl.innerHTML = '<span class="roll-emoji">' + rFood.emoji + '</span> ' + rFood.text;
+            if (vibeEl) vibeEl.innerHTML = '<span class="roll-emoji">' + rVibe.emoji + '</span> ' + rVibe.text;
 
-      var banner = document.getElementById('quiz-completion-banner');
-      if (banner) {
-        if (allCorrect && questions.length > 0) {
-          banner.classList.remove('hidden');
-          var compTitle = banner.querySelector('.comp-title');
-          var compMsg = banner.querySelector('.comp-msg');
-          if (compTitle) compTitle.textContent = quizData.completionTitle;
-          if (compMsg) compMsg.textContent = quizData.completionMessage;
-        } else {
-          banner.classList.add('hidden');
-        }
-      }
-    },
-
-    handleQuizAnswer: function (qIndex, optIndex) {
-      var quizData = this.cfg.quiz;
-      var q = quizData.questions[qIndex];
-      var isCorrect = optIndex === q.correctIndex;
-
-      var state = window.AdventStorage.getQuizState();
-      state.answers = state.answers || {};
-      state.answers[qIndex] = optIndex;
-      window.AdventStorage.saveQuizState(state);
-
-      if (isCorrect) {
-        this.sound.playChime();
-        ParticleSystem.burst(30);
-      } else {
-        this.sound.playTick();
-      }
-
-      this.renderQuiz();
-    },
-
-    // 7.7 Seite 7: Notfall-Knopf & Der Kuschelbär
-    renderEmergencySection: function () {
-      var self = this;
-      var emData = this.cfg.emergency;
-      if (!emData) return;
-
-      var titleEl = document.getElementById('emergency-title');
-      var subtitleEl = document.getElementById('emergency-subtitle');
-      var sosBtn = document.getElementById('emergency-sos-button');
-
-      if (titleEl) titleEl.textContent = emData.title;
-      if (subtitleEl) subtitleEl.textContent = emData.subtitle;
-
-      if (sosBtn) {
-        sosBtn.addEventListener('click', function () {
-          self.sound.playChime();
-          ParticleSystem.burst(60);
-          self.openEmergencyModal();
-        });
-      }
-    },
-
-    openEmergencyModal: function () {
-      var self = this;
-      var emData = this.cfg.emergency;
-      var modal = document.getElementById('emergency-modal');
-      if (!modal || !emData) return;
-
-      var phraseEl = modal.querySelector('.emergency-quote-text');
-      var nextPhraseBtn = modal.querySelector('.next-quote-btn');
-      var callBtn = modal.querySelector('.emergency-call-btn');
-      var waBtn = modal.querySelector('.emergency-wa-btn');
-      var hugBtn = modal.querySelector('.emergency-hug-btn');
-      var listEl = modal.querySelector('.emergency-checklist');
-
-      if (callBtn) {
-        callBtn.href = 'tel:' + (emData.phone || '');
-        callBtn.textContent = '📞 Anrufen (' + (emData.phoneDisplay || emData.phone) + ')';
-      }
-      if (waBtn) {
-        var encodedMsg = encodeURIComponent(emData.whatsappMessage || 'Ich vermisse dich! ❤️');
-        waBtn.href = 'https://wa.me/' + (emData.whatsappNumber || '') + '?text=' + encodedMsg;
-        waBtn.target = '_blank';
-      }
-
-      if (listEl && emData.sosList) {
-        listEl.innerHTML = '';
-        emData.sosList.forEach(function (item) {
-          var li = document.createElement('li');
-          li.textContent = item;
-          listEl.appendChild(li);
-        });
-      }
-
-      var phrases = emData.comfortPhrases || [];
-      var phraseIndex = 0;
-      function updatePhrase() {
-        if (phraseEl && phrases.length > 0) {
-          phraseEl.textContent = '„' + phrases[phraseIndex] + '“';
-        }
-      }
-      updatePhrase();
-
-      if (nextPhraseBtn) {
-        nextPhraseBtn.onclick = function () {
-          self.sound.playTick();
-          phraseIndex = (phraseIndex + 1) % phrases.length;
-          updatePhrase();
-        };
-      }
-
-      // Klick auf "Virtuelle Umarmung abholen" -> Startet den Kuschelbären!
-      if (hugBtn) {
-        hugBtn.onclick = function () {
-          modal.classList.remove('is-open');
-          self.startBearHugExperience();
-        };
-      }
-
-      modal.classList.add('is-open');
-    },
-
-    // =======================================================================
-    // 8. Der erlebnisreiche Kuschelbär (Walks on screen & hugs!)
-    // =======================================================================
-    clearBearTimers: function () {
-      if (this.bearTimers && this.bearTimers.length) {
-        this.bearTimers.forEach(function (t) { clearTimeout(t); });
-      }
-      this.bearTimers = [];
-    },
-
-    startBearHugExperience: function () {
-      var self = this;
-      var overlay = document.getElementById('bear-hug-overlay');
-      if (!overlay) return;
-
-      this.clearBearTimers();
-      overlay.classList.add('is-active');
-      overlay.classList.remove('fade-out');
-
-      // Herzschlag-Audio starten
-      this.sound.playHeartbeat();
-      this.bearTimers.push(setTimeout(function () { self.sound.playHeartbeat(); }, 1200));
-      this.bearTimers.push(setTimeout(function () { self.sound.playHeartbeat(); }, 2400));
-
-      var bear = overlay.querySelector('.cuddle-bear-character');
-      var bubble = overlay.querySelector('.bear-speech-bubble');
-      var heartGlow = overlay.querySelector('.bear-hug-glow');
-
-      // Animation-Sequenz:
-      // Schritt 1: Bär watschelt herein
-      if (bear) bear.className = 'cuddle-bear-character bear-walk-in';
-      if (bubble) bubble.classList.remove('is-visible');
-      if (heartGlow) heartGlow.classList.remove('glow-pulse');
-
-      // Schritt 2: Nach 1 Sekunde öffnet er die Arme für die Riesen-Umarmung
-      this.bearTimers.push(setTimeout(function () {
-        if (bear) bear.className = 'cuddle-bear-character bear-hugging';
-        if (heartGlow) heartGlow.classList.add('glow-pulse');
-        ParticleSystem.burst(70);
-        self.sound.playChime();
-      }, 1100));
-
-      // Schritt 3: Sprechblase erscheint
-      this.bearTimers.push(setTimeout(function () {
-        if (bubble) bubble.classList.add('is-visible');
-        ParticleSystem.burst(40);
-      }, 1900));
-
-      // Noch einmal fest drücken!
-      var rehugBtn = document.getElementById('rehug-bear-btn');
-      if (rehugBtn) {
-        rehugBtn.onclick = function () {
-          self.sound.playHeartbeat();
-          self.sound.playChime();
-          ParticleSystem.burst(80);
-        };
-      }
-
-      // Button zum Schließen
-      var closeBearBtn = document.getElementById('close-bear-btn');
-      if (closeBearBtn) {
-        closeBearBtn.onclick = function () {
-          self.clearBearTimers();
-          overlay.classList.add('fade-out');
-          setTimeout(function () {
-            overlay.classList.remove('is-active', 'fade-out');
-            if (bubble) bubble.classList.remove('is-visible');
-            if (heartGlow) heartGlow.classList.remove('glow-pulse');
-            if (bear) bear.className = 'cuddle-bear-character';
-          }, 500);
-        };
-      }
-    },
-
-    // =======================================================================
-    // 9. Modals & Popups
-    // =======================================================================
-    initModals: function () {
-      var self = this;
-      var closeBtns = document.querySelectorAll('.modal-close, .modal-backdrop');
-      closeBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var modal = btn.closest('.scrapbook-modal');
-          if (modal) {
-            modal.classList.remove('is-open');
             self.sound.playTick();
-          }
-        });
-      });
 
-      window.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-          var openModals = document.querySelectorAll('.scrapbook-modal.is-open');
-          openModals.forEach(function (m) {
-            m.classList.remove('is-open');
+            step++;
+            if (step < maxSteps) {
+              setTimeout(stepRoll, intervalTime + step * 10);
+            } else {
+              if (spinBtn) spinBtn.disabled = false;
+              self.sound.playChime();
+              ParticleSystem.burst(40);
+              if (onComplete) {
+                onComplete({
+                  activity: rAct,
+                  food: rFood,
+                  vibe: rVibe,
+                  dateStr: new Date().toLocaleDateString('de-DE')
+                });
+              }
+            }
+          }
+
+          stepRoll();
+        },
+
+        displaySavedDate: function (dateObj) {
+          var savedCard = document.getElementById('saved-date-card');
+          if (!savedCard) return;
+
+          savedCard.innerHTML =
+            '<div class="saved-date-header">' +
+            '<span class="pin-icon">📌</span>' +
+            '<h4>Unser vorgemerkter Date-Plan</h4>' +
+            '<button id="clear-saved-date-btn" class="clear-btn" title="Löschen">&times;</button>' +
+            '</div>' +
+            '<ul class="saved-date-list">' +
+            '<li><strong>Aktivität:</strong> ' + dateObj.activity.emoji + ' ' + dateObj.activity.text + '</li>' +
+            '<li><strong>Essen:</strong> ' + dateObj.food.emoji + ' ' + dateObj.food.text + '</li>' +
+            '<li><strong>Vibe:</strong> ' + dateObj.vibe.emoji + ' ' + dateObj.vibe.text + '</li>' +
+            '</ul>' +
+            '<a href="' + this.buildDateWhatsAppUrl(dateObj) + '" target="_blank" rel="noopener noreferrer" class="btn-whatsapp saved-date-wa-btn">💬 Date-Plan an Simon schicken</a>';
+
+          savedCard.classList.remove('hidden');
+
+          var self = this;
+          var clearBtn = document.getElementById('clear-saved-date-btn');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+              window.AdventStorage.saveDateNight(null);
+              savedCard.classList.add('hidden');
+              self.sound.playTick();
+            });
+          }
+        },
+
+        // 7.6 Seite 6: Beziehungs-Quiz
+        renderQuiz: function () {
+          var self = this;
+          var quizData = this.cfg.quiz;
+          if (!quizData) return;
+
+          var container = document.getElementById('quiz-container');
+          if (!container) return;
+
+          var state = window.AdventStorage.getQuizState();
+          var questions = quizData.questions || [];
+
+          container.innerHTML = '';
+          var allCorrect = true;
+
+          questions.forEach(function (q, qIndex) {
+            var card = document.createElement('div');
+            card.className = 'quiz-question-card';
+            card.id = 'quiz-q-' + qIndex;
+
+            var selectedAnswer = state.answers ? state.answers[qIndex] : undefined;
+            var isAnswered = selectedAnswer !== undefined;
+            var isCorrect = isAnswered && selectedAnswer === q.correctIndex;
+
+            if (!isCorrect) allCorrect = false;
+
+            var optionsHtml = '';
+            q.options.forEach(function (opt, optIndex) {
+              var isThisSelected = selectedAnswer === optIndex;
+              var statusClass = '';
+              if (isAnswered) {
+                if (optIndex === q.correctIndex) statusClass = 'correct-opt';
+                else if (isThisSelected) statusClass = 'wrong-opt';
+              }
+
+              optionsHtml +=
+                '<button class="quiz-option-btn ' + statusClass + '" data-q="' + qIndex + '" data-opt="' + optIndex + '">' +
+                '<span class="option-marker">' + String.fromCharCode(65 + optIndex) + '</span>' +
+                '<span class="option-text">' + opt + '</span>' +
+                '</button>';
+            });
+
+            var feedbackHtml = '';
+            if (isAnswered) {
+              feedbackHtml =
+                '<div class="quiz-feedback ' + (isCorrect ? 'is-correct' : 'is-wrong') + '">' +
+                '<span class="feedback-icon">' + (isCorrect ? '❤️' : '💭') + '</span> ' +
+                '<span class="feedback-text">' + (isCorrect ? q.sweetReaction : 'Fast! Probier es noch einmal – ich weiß, dass du es weißt!') + '</span>' +
+                '</div>';
+            }
+
+            card.innerHTML =
+              '<div class="quiz-q-header">' +
+              '<span class="quiz-q-number">Frage ' + (qIndex + 1) + ' von ' + questions.length + '</span>' +
+              '</div>' +
+              '<h4 class="quiz-q-title">' + q.question + '</h4>' +
+              '<div class="quiz-options-group">' + optionsHtml + '</div>' +
+              '<div class="feedback-slot">' + feedbackHtml + '</div>';
+
+            var btns = card.querySelectorAll('.quiz-option-btn');
+            btns.forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var chosenOpt = parseInt(btn.getAttribute('data-opt'), 10);
+                self.handleQuizAnswer(qIndex, chosenOpt);
+              });
+            });
+
+            container.appendChild(card);
+          });
+
+          var banner = document.getElementById('quiz-completion-banner');
+          if (banner) {
+            if (allCorrect && questions.length > 0) {
+              banner.classList.remove('hidden');
+              var compTitle = banner.querySelector('.comp-title');
+              var compMsg = banner.querySelector('.comp-msg');
+              if (compTitle) compTitle.textContent = quizData.completionTitle;
+              if (compMsg) compMsg.textContent = quizData.completionMessage;
+              if (window.AdventEasterEggs) {
+                window.AdventEasterEggs.triggerEgg('egg-quiz', true);
+              }
+            } else {
+              banner.classList.add('hidden');
+            }
+          }
+        },
+
+        handleQuizAnswer: function (qIndex, optIndex) {
+          var quizData = this.cfg.quiz;
+          var q = quizData.questions[qIndex];
+          var isCorrect = optIndex === q.correctIndex;
+
+          var state = window.AdventStorage.getQuizState();
+          state.answers = state.answers || {};
+          state.answers[qIndex] = optIndex;
+          window.AdventStorage.saveQuizState(state);
+
+          if (isCorrect) {
+            this.sound.playChime();
+            ParticleSystem.burst(30);
+          } else {
+            this.sound.playTick();
+          }
+
+          this.renderQuiz();
+        },
+
+        // 7.7 Seite 7: Notfall-Knopf & Der Kuschelbär
+        renderEmergencySection: function () {
+          var self = this;
+          var emData = this.cfg.emergency;
+          if (!emData) return;
+
+          var titleEl = document.getElementById('emergency-title');
+          var subtitleEl = document.getElementById('emergency-subtitle');
+          var sosBtn = document.getElementById('emergency-sos-button');
+
+          if (titleEl) titleEl.textContent = emData.title;
+          if (subtitleEl) subtitleEl.textContent = emData.subtitle;
+
+          if (sosBtn) {
+            sosBtn.addEventListener('click', function () {
+              self.sound.playChime();
+              ParticleSystem.burst(60);
+              self.openEmergencyModal();
+            });
+          }
+        },
+
+        openEmergencyModal: function () {
+          var self = this;
+          var emData = this.cfg.emergency;
+          var modal = document.getElementById('emergency-modal');
+          if (!modal || !emData) return;
+
+          var phraseEl = modal.querySelector('.emergency-quote-text');
+          var nextPhraseBtn = modal.querySelector('.next-quote-btn');
+          var callBtn = modal.querySelector('.emergency-call-btn');
+          var waBtn = modal.querySelector('.emergency-wa-btn');
+          var hugBtn = modal.querySelector('.emergency-hug-btn');
+          var listEl = modal.querySelector('.emergency-checklist');
+
+          if (callBtn) {
+            callBtn.href = 'tel:' + (emData.phone || '');
+            callBtn.textContent = '📞 Anrufen (' + (emData.phoneDisplay || emData.phone) + ')';
+          }
+          if (waBtn) {
+            var encodedMsg = encodeURIComponent(emData.whatsappMessage || 'Ich vermisse dich! ❤️');
+            waBtn.href = 'https://wa.me/' + (emData.whatsappNumber || '') + '?text=' + encodedMsg;
+            waBtn.target = '_blank';
+          }
+
+          if (listEl && emData.sosList) {
+            listEl.innerHTML = '';
+            emData.sosList.forEach(function (item) {
+              var li = document.createElement('li');
+              li.textContent = item;
+              listEl.appendChild(li);
+            });
+          }
+
+          var phrases = emData.comfortPhrases || [];
+          var phraseIndex = 0;
+          function updatePhrase() {
+            if (phraseEl && phrases.length > 0) {
+              phraseEl.textContent = '„' + phrases[phraseIndex] + '“';
+            }
+          }
+          updatePhrase();
+
+          if (nextPhraseBtn) {
+            nextPhraseBtn.onclick = function () {
+              self.sound.playTick();
+              phraseIndex = (phraseIndex + 1) % phrases.length;
+              updatePhrase();
+            };
+          }
+
+          // Klick auf "Virtuelle Umarmung abholen" -> Startet den Kuschelbären!
+          if (hugBtn) {
+            hugBtn.onclick = function () {
+              modal.classList.remove('is-open');
+              self.startBearHugExperience();
+            };
+          }
+
+          modal.classList.add('is-open');
+        },
+
+        // =======================================================================
+        // 8. Der erlebnisreiche Kuschelbär (Walks on screen & hugs!)
+        // =======================================================================
+        clearBearTimers: function () {
+          if (this.bearTimers && this.bearTimers.length) {
+            this.bearTimers.forEach(function (t) { clearTimeout(t); });
+          }
+          this.bearTimers = [];
+        },
+
+        startBearHugExperience: function () {
+          var self = this;
+          var overlay = document.getElementById('bear-hug-overlay');
+          if (!overlay) return;
+
+          this.clearBearTimers();
+          overlay.classList.add('is-active');
+          overlay.classList.remove('fade-out');
+
+          // Herzschlag-Audio starten
+          this.sound.playHeartbeat();
+          this.bearTimers.push(setTimeout(function () { self.sound.playHeartbeat(); }, 1200));
+          this.bearTimers.push(setTimeout(function () { self.sound.playHeartbeat(); }, 2400));
+
+          var bear = overlay.querySelector('.cuddle-bear-character');
+          var bubble = overlay.querySelector('.bear-speech-bubble');
+          var heartGlow = overlay.querySelector('.bear-hug-glow');
+
+          // Animation-Sequenz:
+          // Schritt 1: Bär watschelt herein
+          if (bear) bear.className = 'cuddle-bear-character bear-walk-in';
+          if (bubble) bubble.classList.remove('is-visible');
+          if (heartGlow) heartGlow.classList.remove('glow-pulse');
+
+          // Schritt 2: Nach 1 Sekunde öffnet er die Arme für die Riesen-Umarmung
+          this.bearTimers.push(setTimeout(function () {
+            if (bear) bear.className = 'cuddle-bear-character bear-hugging';
+            if (heartGlow) heartGlow.classList.add('glow-pulse');
+            ParticleSystem.burst(70);
+            self.sound.playChime();
+          }, 1100));
+
+          // Schritt 3: Sprechblase erscheint
+          this.bearTimers.push(setTimeout(function () {
+            if (bubble) bubble.classList.add('is-visible');
+            ParticleSystem.burst(40);
+          }, 1900));
+
+          // Noch einmal fest drücken!
+          var rehugBtn = document.getElementById('rehug-bear-btn');
+          if (rehugBtn) {
+            rehugBtn.onclick = function () {
+              self.sound.playHeartbeat();
+              self.sound.playChime();
+              ParticleSystem.burst(80);
+            };
+          }
+
+          // Button zum Schließen
+          var closeBearBtn = document.getElementById('close-bear-btn');
+          if (closeBearBtn) {
+            closeBearBtn.onclick = function () {
+              self.clearBearTimers();
+              overlay.classList.add('fade-out');
+              setTimeout(function () {
+                overlay.classList.remove('is-active', 'fade-out');
+                if (bubble) bubble.classList.remove('is-visible');
+                if (heartGlow) heartGlow.classList.remove('glow-pulse');
+                if (bear) bear.className = 'cuddle-bear-character';
+              }, 500);
+            };
+          }
+        },
+
+        // =======================================================================
+        // 9. Modals & Popups
+        // =======================================================================
+        initModals: function () {
+          var self = this;
+          var closeBtns = document.querySelectorAll('.modal-close, .modal-backdrop');
+          closeBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var modal = btn.closest('.scrapbook-modal');
+              if (modal) {
+                modal.classList.remove('is-open');
+                self.sound.playTick();
+              }
+            });
+          });
+
+          window.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+              var openModals = document.querySelectorAll('.scrapbook-modal.is-open');
+              openModals.forEach(function (m) {
+                m.classList.remove('is-open');
+              });
+            }
           });
         }
-      });
-    }
   };
 
-  window.AdventApp = AdventApp;
+    window.AdventApp = AdventApp;
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      AdventApp.init();
-    });
-  } else {
-    AdventApp.init();
-  }
+    if(document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        AdventApp.init();
+      });
+} else {
+  AdventApp.init();
+}
 
-})(window, document);
+}) (window, document);

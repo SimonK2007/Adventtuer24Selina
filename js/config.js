@@ -54,18 +54,22 @@ window.ADVENT_CONFIG = {
   },
 
   // Polaroids aufgeteilt auf 2 Seiten (Erinnerungen Teil 1 & Teil 2)
-  // Tipp: Optional kann bei jedem Polaroid `photoSrc: "assets/bild1.jpg"` ergänzt werden!
+  // Tipp: Jedes Polaroid kann unter `photos` mehrere Bilder (z.B. { src: "assets/bild1.jpg" } oder { emoji: "🌅" }) enthalten!
   polaroidsPart1: [
     {
       id: "pol-1",
-      title: "Unser schönster Sonnenuntergang",
-      date: "Spätsommer-Abend",
+      title: "Unsere schönsten Sonnenuntergänge",
+      date: "Sommer-Abende",
       tapeColor: "rose",
       rotation: -2,
       frontEmoji: "🌅",
-      frontCaption: "Der Himmel stand in Flammen – und ich hab nur dich angeschaut.",
-      backNote: "Weißt du noch, wie kalt der Wind plötzlich wurde und wir uns eine Decke geteilt haben? Deine Hand in meiner Jackentasche war der wärmste Ort der Welt.",
-      backDate: "18. August",
+      photos: [
+        { src: "assets/IMG_8872.jpeg", caption: "Fotoshooting in Greifing" },
+        { src: "assets/IMG20260902200047.jpg", caption: "Fotoshooting Selina in Kroatien" },
+        { src: "assets/IMG20260902200113.jpg", caption: "bissl windig do" }
+      ],
+      frontCaption: "Der Himmel stand in Flammen – und du warst das schönste daran.",
+      backNote: "Woast das nu? Wir wollten unbedingt Fotos mochn owa hom ned gwusst wo... don san ma einfoch noch Greifing und es han super Bilder woan. Don woan ma des Joa in Kroatien und hom so einen schönen Sonnenuntergang für uns beide ghobt.",
       secretEggClue: false
     },
     {
@@ -75,6 +79,11 @@ window.ADVENT_CONFIG = {
       tapeColor: "gold",
       rotation: 1.5,
       frontEmoji: "☕",
+      photos: [
+        { emoji: "☕", caption: "Warmer Kakao" },
+        { emoji: "🌧️", caption: "Regen am Fenster" },
+        { emoji: "🛋️", caption: "4 Stunden gequatscht" }
+      ],
       frontCaption: "Regentropfen an der Scheibe, warmer Kakao und stundenlange Gespräche.",
       backNote: "Wir wollten eigentlich produktiv sein und haben stattdessen 4 Stunden im Bett über das Universum, unsere Träume und Quatsch gelacht. Einer meiner absoluten Lieblingstage.",
       backDate: "12. Oktober",
@@ -87,6 +96,11 @@ window.ADVENT_CONFIG = {
       tapeColor: "mint",
       rotation: -1.5,
       frontEmoji: "🍝",
+      photos: [
+        { emoji: "🍝", caption: "Pasta-Chaos" },
+        { emoji: "🍷", caption: "Anstoßen" },
+        { emoji: "💃", caption: "Tanzen in der Küche" }
+      ],
       frontCaption: "Mehr Mehl in den Haaren als in der Schüssel – aber unendlich lecker!",
       backNote: "Die Küche sah aus wie ein Schlachtfeld, die Musik war laut, wir haben getanzt und das Essen hat am Ende wie ein 5-Sterne-Menü geschmeckt.",
       backDate: "03. November",
@@ -102,6 +116,11 @@ window.ADVENT_CONFIG = {
       tapeColor: "floral",
       rotation: 2,
       frontEmoji: "✨",
+      photos: [
+        { emoji: "✨", caption: "Sternenhimmel" },
+        { emoji: "🌌", caption: "Sommernacht" },
+        { emoji: "💫", caption: "Mein Wunsch" }
+      ],
       frontCaption: "Du hast dir was gewünscht – ich hatte meinen Wunsch schon neben mir.",
       backNote: "Ich habe jede Sternschnuppe gesehen, aber mein schönster Wunsch ist schon in Erfüllung gegangen, als du in mein Leben getreten bist.",
       backDate: "14. Juli",
@@ -114,6 +133,11 @@ window.ADVENT_CONFIG = {
       tapeColor: "rose",
       rotation: -2,
       frontEmoji: "❄️",
+      photos: [
+        { emoji: "❄️", caption: "Erster Schnee" },
+        { emoji: "🧤", caption: "Kalte Hände" },
+        { emoji: "😊", caption: "Warmes Lächeln" }
+      ],
       frontCaption: "Rote Nasen, kalte Wangen und das wärmste Lächeln der Welt.",
       backNote: "Du hast gesagt: 'Mir ist gar nicht kalt!' – und 2 Minuten später hast du deine eiskalten Hände unter meinen Pullover gesteckt. Ich liebe dich dafür.",
       backDate: "02. Dezember",
@@ -126,6 +150,11 @@ window.ADVENT_CONFIG = {
       tapeColor: "gold",
       rotation: 1.5,
       frontEmoji: "🎬",
+      photos: [
+        { emoji: "🎬", caption: "Filmabend" },
+        { emoji: "🍿", caption: "Popcorn teilen" },
+        { emoji: "❤️", caption: "Dich festgehalten" }
+      ],
       frontCaption: "Popcorn geteilt, Film vergessen, dich festgehalten.",
       backNote: "Ich weiß ehrlich gesagt bis heute nicht, wie der Film ausgegangen ist. Ich war viel zu beschäftigt damit, glücklich zu sein, dass du bei mir bist.",
       backDate: "22. September",
@@ -197,7 +226,7 @@ window.ADVENT_CONFIG = {
   dateNightGenerator: {
     title: "Unser nächstes Date",
     subtitle: "Lass das Schicksal entscheiden oder mixe eure perfekte Date-Night!",
-    
+
     // 24 liebevolle Aktivitäten
     activities: [
       { id: "a1", text: "Sternenhimmel gucken mit Thermoskanne & Kuscheldecke", emoji: "✨" },
@@ -349,42 +378,42 @@ window.ADVENT_CONFIG = {
     bearMessage: "Gaaanz fest gedrückt! 🧸❤️ Alles wird gut, mein Schatz. Dein Simon denkt fest an dich!"
   },
 
-  // Die 5 versteckten Easter Eggs
+  // Die 5 spannenden Geheimnisse (alle 100% am Smartphone lösbar!)
   easterEggs: [
-    {
-      id: "egg-stamp",
-      title: "Das alte Ex-Libris-Buchsiegel",
-      hint: "Auf dem Bucheinband gibt es ein kleines goldenes Buchetikett...",
-      reward: "Du hast das geheime Buchsiegel entdeckt! Ein Schwarm Herzen fliegt zu dir.",
-      icon: "📖"
-    },
     {
       id: "egg-corner",
       title: "Das geheime Eselsohr",
-      hint: "Auf der Briefseite ist oben rechts die Papierecke umgebogen...",
+      hint: "Auf der Briefseite (Seite 1) ist oben rechts die Papierecke umgebogen...",
       reward: "Geheimes Geständnis entfaltet: 'Ich wusste schon beim zweiten Date, dass du die Eine für mich bist!'",
       icon: "💌"
     },
     {
       id: "egg-pin",
-      title: "Die glitzernde Washi-Klammer",
-      hint: "Beim Polaroid mit dem Koch-Experiment glitzert das Klebeband...",
-      reward: "Geheimes Küchen-Geheimnis freigeschaltet: Der Koch bekommt beim nächsten Mal einen Kuss als Trinkgeld!",
-      icon: "📌"
+      title: "Herzen-Fangen Mini-Spiel",
+      hint: "Auf Seite 2 glitzert beim Koch-Experiment das grüne Klebeband...",
+      reward: "Du hast alle 5 fliegenden Herzen gefangen! Ein Extra-Kuss ist dir sicher! 💋",
+      icon: "💘"
     },
     {
-      id: "egg-code",
-      title: "Das Liebes-Codewort",
-      hint: "Tippe das Wort 'LOVE' oder '24' auf der Tastatur...",
-      reward: "Liebescode geknackt! Romantischer Sternenregen wurde aktiviert.",
-      icon: "✨"
+      id: "egg-scratch",
+      title: "Das goldene Rubbellos",
+      hint: "Ganz unten im Gutschein-Heft (Seite 4) wartet ein goldenes Rubbelfeld...",
+      reward: "Freigerubbelt! Du bekommst jederzeit eine extra Portion Kuscheln auf Abruf! 🛋️",
+      icon: "🪙"
     },
     {
-      id: "egg-seal",
-      title: "Der Herzschlag des Buchschlosses",
-      hint: "Tippe 5 Mal hintereinander auf das Mini-Herz in der oberen Leiste...",
-      reward: "Herzschlag synchronisiert! Ein goldener Schutzengel für unsere Liebe begleitet dich.",
-      icon: "❤️"
+      id: "egg-quiz",
+      title: "Unser Wir-zwei-Champion",
+      hint: "Beantworte auf Seite 6 alle Fragen unseres Wir-zwei-Quiz richtig...",
+      reward: "100% Trefferquote! Du kennst mein Herz in- und auswendig ❤️",
+      icon: "🏆"
+    },
+    {
+      id: "egg-vault",
+      title: "Der geheime Kennenlern-Tresor",
+      hint: "Tippe oben links auf das rote 24-Siegel und gib unseren Kennenlerntag (TTMMJJJJ) ein...",
+      reward: "Tresor geknackt! Ein goldener Schutzengel für unsere Liebe begleitet dich ✨",
+      icon: "🔐"
     }
   ]
 };

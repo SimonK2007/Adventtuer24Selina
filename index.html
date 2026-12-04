@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="de">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Türchen 24 • Das große Finale</title>
-  
+
   <!-- CSS Stylesheets -->
   <link rel="stylesheet" href="styles/main.css">
   <link rel="stylesheet" href="styles/book.css">
   <link rel="stylesheet" href="styles/components.css">
 </head>
+
 <body>
 
   <!-- Tisch-Atmosphäre: Lichterkette oben -->
@@ -22,7 +24,7 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-wrapper">
-        <div class="mini-seal" data-egg-trigger="egg-seal" title="❤️ 24">
+        <div class="mini-seal" data-egg-trigger="egg-vault" title="Geheimer Tresor 🔐">
           <span>24</span>
         </div>
         <div class="brand-text">
@@ -85,17 +87,8 @@
     </section>
 
     <!-- Unsichtbares Eingabefeld für Mobile-Tastatur (ohne jede sichtbare Aufforderung) -->
-    <input
-      id="secret-code-input"
-      class="secret-code-input"
-      type="text"
-      autocomplete="off"
-      autocapitalize="off"
-      autocorrect="off"
-      spellcheck="false"
-      tabindex="-1"
-      aria-hidden="true"
-    >
+    <input id="secret-code-input" class="secret-code-input" type="text" autocomplete="off" autocapitalize="off"
+      autocorrect="off" spellcheck="false" tabindex="-1" aria-hidden="true">
 
     <div id="book-wrapper" class="book-wrapper">
 
@@ -107,8 +100,8 @@
         <div class="book-corner top-right"></div>
         <div class="book-corner bottom-right"></div>
 
-        <!-- Ex-Libris Etikett (Easter Egg #1) -->
-        <div class="ex-libris-stamp" data-egg-trigger="egg-stamp" title="Ein altes goldenes Buchsiegel...">
+        <!-- Ex-Libris Etikett -->
+        <div class="ex-libris-stamp" title="Ein altes goldenes Buchsiegel...">
           <span>📖 EX LIBRIS • 24.12</span>
         </div>
 
@@ -126,7 +119,7 @@
             <span class="lock-label">Öffnen</span>
             <span class="scan-laser-beam"></span>
           </button>
-          
+
           <div class="scan-progress-wrap">
             <div id="scan-progress-bar" class="scan-progress-bar"></div>
           </div>
@@ -189,6 +182,23 @@
                   <!-- PS-Text dynamisch aus config.js -->
                 </div>
               </div>
+
+              <!-- Kleiner persönlicher Notizzettel -->
+              <div class="personal-note-card">
+                <div class="personal-note-header">
+                  <h4 class="personal-note-title">✍️ Dein kleiner Zettel im Buch</h4>
+                  <span id="personal-note-saved" class="personal-note-saved">✓ Gespeichert</span>
+                </div>
+                <p class="personal-note-sub">
+                  Schreib mir hier einen kleinen Gedanken, Wunsch oder eine Antwort auf diesen Brief:
+                </p>
+                <textarea id="personal-note-input" class="personal-note-textarea"
+                  placeholder="Schreib hier etwas Kleines rein... ❤️"></textarea>
+                <a id="personal-note-send-btn" href="#" target="_blank" rel="noopener noreferrer"
+                  class="btn-whatsapp personal-note-send-btn hidden">
+                  💌 An Simon schicken
+                </a>
+              </div>
             </div>
           </article>
 
@@ -237,6 +247,21 @@
               <div id="vouchers-mobile-list" class="vouchers-mobile-list">
                 <!-- Gutscheine dynamisch aus config.js -->
               </div>
+
+              <!-- Geheimnis #3: Das goldene Rubbellos -->
+              <div id="scratch-card-egg" class="scratch-egg-card">
+                <div class="scratch-egg-header">
+                  <span class="scratch-egg-tag">🪙 Geheimes Rubbellos</span>
+                  <h4>Rubbel mich mit dem Finger frei!</h4>
+                </div>
+                <div class="scratch-stage">
+                  <div class="scratch-underneath">
+                    <span class="scratch-reward-emoji">🛋️💖</span>
+                    <p class="scratch-reward-text">Extra-Kuscheleinheit auf Abruf – jederzeit einlösbar!</p>
+                  </div>
+                  <canvas id="scratch-canvas" class="scratch-canvas"></canvas>
+                </div>
+              </div>
             </div>
           </article>
 
@@ -273,7 +298,8 @@
                   <button id="save-date-btn" class="btn-gold hidden">
                     📌 Als unser nächstes Date merken!
                   </button>
-                  <a id="share-date-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp hidden">
+                  <a id="share-date-wa-btn" href="#" target="_blank" rel="noopener noreferrer"
+                    class="btn-whatsapp hidden">
                     💬 Date-Plan an Simon schicken
                   </a>
                 </div>
@@ -341,7 +367,7 @@
           <button id="book-prev-btn" class="page-turn-btn" disabled>
             ◀ Zurück
           </button>
-          
+
           <div class="page-dots-wrap" id="page-dots-container">
             <!-- Dynamische Dots -->
           </div>
@@ -463,7 +489,8 @@
       <h3 class="modal-title">Geheime Notiz im Eselsohr</h3>
       <div class="secret-note-paper">
         <p class="secret-note-text">
-          „Ich wusste schon beim zweiten Date, dass du die Eine für mich bist – und ich würde mich jeden Tag wieder in dich verlieben!“
+          „Ich wusste schon beim zweiten Date, dass du die Eine für mich bist – und ich würde mich jeden Tag wieder in
+          dich verlieben!“
         </p>
         <p class="secret-note-signature">Für immer dein Simon ❤️</p>
       </div>
@@ -471,6 +498,45 @@
         <button class="btn-primary modal-close">Für immer im Herzen bewahren ✨</button>
       </div>
     </div>
+  </div>
+
+  <!-- Geheimnis #5: Der geheime Heiligabend-Tresor -->
+  <div id="vault-modal" class="scrapbook-modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog text-center">
+      <button class="modal-close-corner modal-close" aria-label="Schließen">&times;</button>
+      <div class="modal-header-icon">🔐</div>
+      <h3 class="modal-title">Der geheime Tresor</h3>
+      <p class="modal-subtitle">Was ist unser Kennenlerntag? (8 Ziffern: TTMMJJJJ)</p>
+
+      <div id="vault-display" class="vault-display">_ _ _ _ _ _ _ _</div>
+      <p id="vault-feedback" class="vault-feedback"></p>
+
+      <div class="vault-keypad">
+        <button type="button" class="vault-key" data-digit="1">1</button>
+        <button type="button" class="vault-key" data-digit="2">2</button>
+        <button type="button" class="vault-key" data-digit="3">3</button>
+        <button type="button" class="vault-key" data-digit="4">4</button>
+        <button type="button" class="vault-key" data-digit="5">5</button>
+        <button type="button" class="vault-key" data-digit="6">6</button>
+        <button type="button" class="vault-key" data-digit="7">7</button>
+        <button type="button" class="vault-key" data-digit="8">8</button>
+        <button type="button" class="vault-key" data-digit="9">9</button>
+        <button type="button" class="vault-key vault-key-clear" data-action="clear">⌫</button>
+        <button type="button" class="vault-key" data-digit="0">0</button>
+        <button type="button" class="vault-key vault-key-ok" data-action="ok">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Geheimnis #2: Mini-Spiel "Fang 5 fliegende Herzen!" -->
+  <div id="heart-catch-overlay" class="heart-catch-overlay">
+    <div class="heart-catch-hud">
+      <span class="heart-catch-title">💘 Fang 5 fliegende Herzen!</span>
+      <span id="heart-catch-score" class="heart-catch-score">0 / 5</span>
+      <button type="button" id="heart-catch-close" class="heart-catch-close" aria-label="Beenden">&times;</button>
+    </div>
+    <div id="heart-catch-stage" class="heart-catch-stage"></div>
   </div>
 
   <!-- =========================================================================
@@ -502,4 +568,5 @@
   <script src="js/easter-eggs.js"></script>
   <script src="js/app.js"></script>
 </body>
+
 </html>

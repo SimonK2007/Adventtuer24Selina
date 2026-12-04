@@ -192,6 +192,14 @@
       setItem('quiz_state', state);
     },
 
+    // Persönliche Notiz im Buch
+    getPersonalNote: function () {
+      return getItem('personal_note', '');
+    },
+    savePersonalNote: function (text) {
+      setItem('personal_note', text || '');
+    },
+
     // Audio-Mute Einstellung
     isMuted: function () {
       return !!getItem('audio_muted', false);
@@ -210,6 +218,7 @@
       removeItem('easter_eggs');
       removeItem('saved_date_night');
       removeItem('quiz_state');
+      removeItem('personal_note');
       removeItem('audio_muted');
     }
   };
