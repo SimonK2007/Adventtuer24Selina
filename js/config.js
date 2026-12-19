@@ -80,8 +80,8 @@ window.ADVENT_CONFIG = {
       rotation: 1.5,
       frontEmoji: "⛪",
       photos: [
-        { src: "assets/IMG_4280.jpg", caption: "Tor Kirche Münsteuer" },
-        { src: "assets/IMG_4370.jpg", caption: "Beim Wirt mit da Annalena" },
+        { src: "assets/IMG_4280.JPG", caption: "Tor Kirche Münsteuer" },
+        { src: "assets/IMG_4370.JPG", caption: "Beim Wirt mit da Annalena" },
         { src: "assets/IMG_20260723_225533.jpg", caption: "Selina holen mit Andreas" },
         { src: "assets/IMG-20251107-WA0004.jpg", caption: "Wie is des Mama zu sein?" }
       ],
