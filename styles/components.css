@@ -1791,3 +1791,195 @@
   50% { transform: translateY(-48vh) rotate(10deg); }
   100% { transform: translateY(-105vh) rotate(-8deg); }
 }
+
+/* ==========================================================================
+   11. Foto-Vergrößerungs-Button & Lightbox mit Zoom/Pan
+   ========================================================================== */
+.photo-zoom-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(43, 37, 35, 0.58);
+  color: #fff;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+.photo-zoom-btn:active {
+  transform: scale(0.9);
+}
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99995;
+  background: rgba(15, 8, 6, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  flex-direction: column;
+  color: #fff;
+}
+
+.photo-lightbox.is-active {
+  display: flex;
+}
+
+.lightbox-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: rgba(0, 0, 0, 0.45);
+  border-bottom: 1px solid rgba(201, 158, 56, 0.3);
+  z-index: 5;
+}
+
+.lightbox-title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lightbox-title {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: #fdf5df;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lightbox-counter {
+  font-size: 0.72rem;
+  color: var(--color-gold);
+}
+
+.lightbox-close-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.lightbox-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.lightbox-media-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  transform-origin: center center;
+  transition: transform 0.08s ease-out;
+  will-change: transform;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+  user-select: none;
+}
+
+.lightbox-emoji {
+  font-size: 7rem;
+  user-select: none;
+}
+
+.lightbox-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lightbox-nav-btn.prev { left: 10px; }
+.lightbox-nav-btn.next { right: 10px; }
+
+.lightbox-bottombar {
+  padding: 0.65rem 1rem 1rem 1rem;
+  background: rgba(0, 0, 0, 0.5);
+  border-top: 1px solid rgba(201, 158, 56, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 5;
+}
+
+.lightbox-caption {
+  font-family: var(--font-handwriting);
+  font-size: 1.25rem;
+  color: #fdf5df;
+  text-align: center;
+  min-height: 1.2rem;
+}
+
+.lightbox-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lightbox-zoom-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(201, 158, 56, 0.55);
+  color: #fff;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.lightbox-zoom-btn:active {
+  transform: scale(0.93);
+}
+
+.lightbox-zoom-label {
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  color: var(--color-gold);
+  min-width: 48px;
+  text-align: center;
+}

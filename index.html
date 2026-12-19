@@ -24,7 +24,7 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-wrapper">
-        <div class="mini-seal" data-egg-trigger="egg-vault" title="Geheimer Tresor 🔐">
+        <div class="mini-seal" title="❤️ 24">
           <span>24</span>
         </div>
         <div class="brand-text">
@@ -34,10 +34,6 @@
       </div>
 
       <div class="header-controls">
-        <button id="easter-egg-badge" class="header-btn easter-egg-badge" title="Versteckte Geheimnisse">
-          <span class="icon">🗝️</span>
-          <span class="badge-count">0/5</span>
-        </button>
         <button id="audio-toggle-btn" class="header-btn" title="Ton umschalten">
           <span class="icon">🔔</span>
           <span class="label">Ton aus</span>
@@ -160,9 +156,6 @@
 
             <div class="page-scroll-content">
               <div class="letter-paper">
-                <!-- Easter Egg #2: Das geheime Eselsohr oben rechts (OHNE Stift!) -->
-                <div class="folded-corner-egg" data-egg-trigger="egg-corner" title="Papierecke umfalten..."></div>
-
                 <header class="letter-header">
                   <span id="letter-date" class="letter-date">24. Dezember</span>
                 </header>
@@ -246,21 +239,6 @@
             <div class="page-scroll-content">
               <div id="vouchers-mobile-list" class="vouchers-mobile-list">
                 <!-- Gutscheine dynamisch aus config.js -->
-              </div>
-
-              <!-- Geheimnis #3: Das goldene Rubbellos -->
-              <div id="scratch-card-egg" class="scratch-egg-card">
-                <div class="scratch-egg-header">
-                  <span class="scratch-egg-tag">🪙 Geheimes Rubbellos</span>
-                  <h4>Rubbel mich mit dem Finger frei!</h4>
-                </div>
-                <div class="scratch-stage">
-                  <div class="scratch-underneath">
-                    <span class="scratch-reward-emoji">🛋️💖</span>
-                    <p class="scratch-reward-text">Extra-Kuscheleinheit auf Abruf – jederzeit einlösbar!</p>
-                  </div>
-                  <canvas id="scratch-canvas" class="scratch-canvas"></canvas>
-                </div>
               </div>
             </div>
           </article>
@@ -448,95 +426,34 @@
     </div>
   </div>
 
-  <!-- Easter Eggs Übersicht Modal -->
-  <div id="easter-egg-modal" class="scrapbook-modal">
-    <div class="modal-backdrop"></div>
-    <div class="modal-dialog">
-      <button class="modal-close-corner modal-close" aria-label="Schließen">&times;</button>
-      <div class="modal-header-icon">🗝️</div>
-      <h3 class="modal-title">Die 5 verborgenen Geheimnisse</h3>
-      <div class="egg-modal-progress">0 von 5 Geheimnissen gefunden</div>
-      <div class="egg-list">
-        <!-- Dynamisch -->
+  <!-- Foto-Lightbox mit Zoom & Pan -->
+  <div id="photo-lightbox" class="photo-lightbox" aria-hidden="true">
+    <div class="lightbox-topbar">
+      <div class="lightbox-title-wrap">
+        <span id="lightbox-title" class="lightbox-title"></span>
+        <span id="lightbox-counter" class="lightbox-counter"></span>
+      </div>
+      <button type="button" id="lightbox-close-btn" class="lightbox-close-btn" aria-label="Schließen">&times;</button>
+    </div>
+
+    <div id="lightbox-stage" class="lightbox-stage">
+      <div id="lightbox-media-wrap" class="lightbox-media-wrap">
+        <img id="lightbox-img" class="lightbox-img hidden" src="" alt="" draggable="false">
+        <div id="lightbox-emoji" class="lightbox-emoji hidden"></div>
+      </div>
+      <button type="button" id="lightbox-prev-btn" class="lightbox-nav-btn prev hidden" aria-label="Vorheriges Foto">‹</button>
+      <button type="button" id="lightbox-next-btn" class="lightbox-nav-btn next hidden" aria-label="Nächstes Foto">›</button>
+    </div>
+
+    <div class="lightbox-bottombar">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <div class="lightbox-zoom-controls">
+        <button type="button" id="lightbox-zoom-out" class="lightbox-zoom-btn" aria-label="Verkleinern">➖</button>
+        <span id="lightbox-zoom-label" class="lightbox-zoom-label">100%</span>
+        <button type="button" id="lightbox-zoom-in" class="lightbox-zoom-btn" aria-label="Vergrößern">➕</button>
+        <button type="button" id="lightbox-zoom-reset" class="lightbox-zoom-btn" aria-label="Zoom zurücksetzen">↺</button>
       </div>
     </div>
-  </div>
-
-  <!-- Alle 5 Easter Eggs Freigeschaltet Modal -->
-  <div id="all-eggs-modal" class="scrapbook-modal">
-    <div class="modal-backdrop"></div>
-    <div class="modal-dialog text-center">
-      <button class="modal-close-corner modal-close" aria-label="Schließen">&times;</button>
-      <div class="modal-header-icon">👑</div>
-      <div class="grand-certificate">
-        <h3 class="grand-title">Unglaublich! Alle 5 Geheimnisse gelüftet!</h3>
-        <p class="grand-text">Du hast jedes noch so kleine Detail mit Liebe erkundet.</p>
-        <div class="grand-reward-box">
-          <h4>🌟 Dein ewiger Master-Gutschein 🌟</h4>
-          <p>Ein Herzenswunsch deiner Wahl – ohne Einschränkungen, für immer gültig und bedingungslos erfüllt!</p>
-        </div>
-        <button class="btn-primary modal-close">Danke, mein Schatz! ❤️</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Easter Egg #2: Geheimes Eselsohr-Geständnis Modal -->
-  <div id="secret-corner-modal" class="scrapbook-modal">
-    <div class="modal-backdrop"></div>
-    <div class="modal-dialog">
-      <button class="modal-close-corner modal-close" aria-label="Schließen">&times;</button>
-      <div class="modal-header-icon">💌</div>
-      <h3 class="modal-title">Geheime Notiz im Eselsohr</h3>
-      <div class="secret-note-paper">
-        <p class="secret-note-text">
-          „Ich wusste schon beim zweiten Date, dass du die Eine für mich bist – und ich würde mich jeden Tag wieder in
-          dich verlieben!“
-        </p>
-        <p class="secret-note-signature">Für immer dein Simon ❤️</p>
-      </div>
-      <div class="text-center" style="margin-top: 1.25rem;">
-        <button class="btn-primary modal-close">Für immer im Herzen bewahren ✨</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Geheimnis #5: Der geheime Heiligabend-Tresor -->
-  <div id="vault-modal" class="scrapbook-modal">
-    <div class="modal-backdrop"></div>
-    <div class="modal-dialog text-center">
-      <button class="modal-close-corner modal-close" aria-label="Schließen">&times;</button>
-      <div class="modal-header-icon">🔐</div>
-      <h3 class="modal-title">Der geheime Tresor</h3>
-      <p class="modal-subtitle">Was ist unser Kennenlerntag? (8 Ziffern: TTMMJJJJ)</p>
-
-      <div id="vault-display" class="vault-display">_ _ _ _ _ _ _ _</div>
-      <p id="vault-feedback" class="vault-feedback"></p>
-
-      <div class="vault-keypad">
-        <button type="button" class="vault-key" data-digit="1">1</button>
-        <button type="button" class="vault-key" data-digit="2">2</button>
-        <button type="button" class="vault-key" data-digit="3">3</button>
-        <button type="button" class="vault-key" data-digit="4">4</button>
-        <button type="button" class="vault-key" data-digit="5">5</button>
-        <button type="button" class="vault-key" data-digit="6">6</button>
-        <button type="button" class="vault-key" data-digit="7">7</button>
-        <button type="button" class="vault-key" data-digit="8">8</button>
-        <button type="button" class="vault-key" data-digit="9">9</button>
-        <button type="button" class="vault-key vault-key-clear" data-action="clear">⌫</button>
-        <button type="button" class="vault-key" data-digit="0">0</button>
-        <button type="button" class="vault-key vault-key-ok" data-action="ok">✓</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Geheimnis #2: Mini-Spiel "Fang 5 fliegende Herzen!" -->
-  <div id="heart-catch-overlay" class="heart-catch-overlay">
-    <div class="heart-catch-hud">
-      <span class="heart-catch-title">💘 Fang 5 fliegende Herzen!</span>
-      <span id="heart-catch-score" class="heart-catch-score">0 / 5</span>
-      <button type="button" id="heart-catch-close" class="heart-catch-close" aria-label="Beenden">&times;</button>
-    </div>
-    <div id="heart-catch-stage" class="heart-catch-stage"></div>
   </div>
 
   <!-- =========================================================================
@@ -565,7 +482,6 @@
   <!-- JavaScript Module -->
   <script src="js/config.js"></script>
   <script src="js/storage.js"></script>
-  <script src="js/easter-eggs.js"></script>
   <script src="js/app.js"></script>
 </body>
 

@@ -154,24 +154,6 @@
       return true;
     },
 
-    // Easter Eggs
-    getDiscoveredEasterEggs: function () {
-      return getItem('easter_eggs', []);
-    },
-    isEasterEggDiscovered: function (eggId) {
-      var eggs = this.getDiscoveredEasterEggs();
-      return eggs.indexOf(eggId) !== -1;
-    },
-    unlockEasterEgg: function (eggId) {
-      var eggs = this.getDiscoveredEasterEggs();
-      if (eggs.indexOf(eggId) === -1) {
-        eggs.push(eggId);
-        setItem('easter_eggs', eggs);
-        return true; // neu freigeschaltet
-      }
-      return false; // war bereits bekannt
-    },
-
     // Date-Night Favoriten
     getSavedDateNight: function () {
       return getItem('saved_date_night', null);
@@ -215,7 +197,6 @@
       removeItem('envelope_opened');
       removeItem('last_page');
       removeItem('redeemed_vouchers');
-      removeItem('easter_eggs');
       removeItem('saved_date_night');
       removeItem('quiz_state');
       removeItem('personal_note');
