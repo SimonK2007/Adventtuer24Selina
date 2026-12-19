@@ -340,7 +340,7 @@ window.ADVENT_CONFIG = {
           "Zimmer zusammenräumen und putzen",
           "rauß gehen"
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: "Unser perfekter Schlechtwetter-Modus ist perfekt.",
         sweetReaction: "Richtig! Kuscheln, Wärme und Gemütlichkeit pur."
       },
