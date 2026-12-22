@@ -1983,3 +1983,41 @@
   min-width: 48px;
   text-align: center;
 }
+
+/* ==========================================================================
+   12. Gesperrtes Gutschein-Heft (erst nach Quiz-Abschluss sichtbar)
+   ========================================================================== */
+.vouchers-locked-card {
+  background: linear-gradient(135deg, #fffdfa 0%, #fdf5df 100%);
+  border: 2px dashed var(--color-gold);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem 1.25rem;
+  text-align: center;
+  box-shadow: var(--shadow-page);
+  margin: 0.5rem 0;
+}
+
+.vouchers-locked-icon {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 0.75rem;
+}
+
+.vouchers-locked-title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--color-burgundy);
+  margin-bottom: 0.5rem;
+}
+
+.vouchers-locked-text {
+  font-size: 0.9rem;
+  color: var(--color-ink-faded);
+  line-height: 1.45;
+  margin-bottom: 1.25rem;
+}
+
+.quiz-reward-btn {
+  margin-top: 1.1rem;
+  width: 100%;
+}

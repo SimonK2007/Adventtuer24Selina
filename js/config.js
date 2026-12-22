@@ -9,7 +9,7 @@ window.ADVENT_CONFIG = {
     doorNumber: 24,
     year: "2026",
     title: "Türchen 24 • Das große Finale",
-    subtitle: "Unser persönliches Scrapbook & Erinnerungsbuch",
+    subtitle: "Unser persönliches Erinnerungsbuch",
     recipientName: "Mein Schatz",
     senderName: "Dein Simon"
   },
@@ -43,14 +43,13 @@ window.ADVENT_CONFIG = {
     date: "Heiligabend, 24. Dezember",
     greeting: "Mein geliebter Schatz,",
     paragraphs: [
-      "23 Türchen liegen hinter uns, und heute ist er endlich da: der 24. Dezember. Ich wollte dir für dieses ganz besondere Türchen kein einfaches Geschenk machen, sondern etwas, das unsere schönsten Momente festhält, dir an jedem Tag ein Lächeln schenkt und dir zeigt, wie unendlich viel du mir bedeutest.",
-      "Jeder einzelne Tag mit dir ist ein Geschenk. Deine Art zu lachen, deine Umarmungen, wenn ich einen anstrengenden Tag hatte, dein Blick, der alles um uns herum vergessen lässt – du machst mein Leben so viel wärmer, bunter und schöner.",
-      "Dieses Buch gehört ganz dir: Wische nach links, um durch unsere Seiten zu blättern. Dreh unsere Polaroids um, löse deine persönlichen Liebes-Gutscheine ein, lass uns ein Date für das neue Jahr auslosen oder drück den Notfall-Knopf, wann immer du eine Umarmung brauchst.",
-      "Danke, dass es dich gibt. Danke für deine Liebe, deine Geduld und all die kleinen Abenteuer, die wir teilen."
+      "es san bisher ned nur 23 Türchen vergangen sondern bereits 2 Jahre und 4 Monate, also fast 900 Tage seitdem wir zom kema san. Des woan für mi de schönsten, lustigsten aber a anstrengendsten Momente in mein und vermutlich a in dein Leben. Ohne di wäre es einfoch fad gwen in de letzten Jahre und dafür wü i DANKE song mit diesem letzten Türchen, welches du natürlich ned nur heute öffnen konnst sondern immer wenn du wüst. ",
+      "I hob da wie in an Bilderbuch de schönsten Momente und Bilder de i in meiner Galerie gfundn hob zusammengestellt. Do hob i da hinter jeden 'Album' a kleine Notiz hinterlassen, de du dir oschaun konnst, wennst auf des Kärtchen klickst. Owa wos soidst scho mit nur an Bilderbuch ofonga? Deshoib hob i da a a Seite gmocht, bei dem i dir a Gutscheinheft hin gmocht hob für des du Gutscheine freischalten konnst, welche du nutzen konnst, wennst das brauchst oder dir grod danoch is. Fois uns moi fad is hob i a nu an kleinen Dategenerator gmocht wos owa ned hoast, dass ma olle drei Sochn mochn muas. 😅 Dass dei Hirn ned unterfordert is hob i da a nu a kleines Quiz gmocht. Übrigens - wenns dir moi schlecht geht oder so, konnst du de letzte Seite auf mochn - vielleicht mochts de besser. ",
+      "Jetzt schau dir dei letztes Türchen in ruah o wei es gibt fü zu entdecken. I hob di gonz lieb Maus - für den Rest unseres Lebens❤️ I gfrei mi scho wenn i di seg."
     ],
-    closing: "In unendlicher Liebe,",
+    closing: "In Liebe,",
     signature: "Dein Simon",
-    ps: "P.S.: Ich freue mich auf noch unzählige weitere Abenteuer mit dir! ❤️"
+    ps: "P.S.: Mir han beim erstellen scho fost de Tränen kema😅"
   },
 
   // Polaroids aufgeteilt auf 2 Seiten (Erinnerungen Teil 1 & Teil 2)
@@ -75,7 +74,7 @@ window.ADVENT_CONFIG = {
     {
       id: "pol-2",
       title: "Taufe Annalena",
-      date: "Samstag, 14.05.2025",
+      date: "Samstag, 17.05.2025",
       tapeColor: "gold",
       rotation: 1.5,
       frontEmoji: "⛪",
@@ -105,7 +104,7 @@ window.ADVENT_CONFIG = {
       ],
       frontCaption: "Mehr Schein als sein... aber trotzdem wunderschön",
       backNote: "Mir is zwoa bewusst, dass der Ball ned so perfekt woa wie a sein sollte aber i hob den mit dir erlebt und i hob mid dir getanzt, wos des gonze scho um vieles besser gmocht hod. Des is a der Grund wieso i de Fotos (wos ned so gelungen san) do eina do hob - i erinner mi einfoch gern zurück an den Abend und i hoff du duast des a.",
-      backDate: "03. November",
+      backDate: "29. November 2025",
       secretEggClue: true // Easter Egg trigger #3
     }
   ],
@@ -338,10 +337,10 @@ window.ADVENT_CONFIG = {
           "Im Bett chillen und fernsehen",
           "Ins Kino fahren und Film schauen",
           "Zimmer zusammenräumen und putzen",
-          "rauß gehen"
+          "raus gehen"
         ],
         correctIndex: 0,
-        explanation: "Unser perfekter Schlechtwetter-Modus ist perfekt.",
+        explanation: "Unser Schlechtwetter-Modus ist perfekt.",
         sweetReaction: "Richtig! Kuscheln, Wärme und Gemütlichkeit pur."
       },
       {
@@ -369,21 +368,21 @@ window.ADVENT_CONFIG = {
     phone: "+43 6706087706", // Hier eigene Telefonnummer eintragen
     phoneDisplay: "+43 6706087706",
     whatsappNumber: "436706087706", // WhatsApp-Nummer ohne führendes '+'
-    whatsappMessage: "Notfall-Alarm aus dem 24. Türchen! 🚨 Ich vermisse dich gerade ganz doll und fordere sofort eine extra Portion Liebe ein! ❤️",
+    whatsappMessage: "Notfall-Alarm aus dem 24. Türchen! I vermiss di und brauch Liebe und Aufmerksamkeit!!!❤️",
     comfortPhrases: [
-      "Atme einmal ganz tief ein und aus. Du bist stark, wundervoll und ich bin so stolz auf dich.",
-      "Mach die Augen für 10 Sekunden zu und stell dir vor, wie ich dich ganz fest in den Arm nehme.",
-      "Egal was heute passiert ist: Du bist die tollste Person der Welt und morgen wird ein besserer Tag.",
-      "Ich denke in diesem Augenblick ganz fest an dich. Du bist niemals allein.",
-      "Ein virtueller Kuss auf die Stirn ist soeben bei dir eingetroffen! 💋",
-      "Erinnerung: Dein Lächeln ist das Schönste auf der ganzen Erde. Verlier es nicht!"
+      "Atme amoi gonz tief ein und aus. Du bist stark, wundervoll und i bin so stolz auf di.",
+      "Moch deine Augen für 10 Sekunden zu und stell dir vor, wie i di ganz fest umarme.",
+      "Egal wos heid passiert is: Du bist die beste Person der Welt und morgen wird a besserer Tag.",
+      "I denk in dem Augenblick ganz fest an di. Du bist nie aloa.",
+      "A virtueller Kuss auf dei Stirn is soeben eingetroffen! 💋",
+      "Erinnerung: Dei Lächeln ist des Schönste auf da gonzn Welt. Verlier es ned!"
     ],
     sosList: [
-      "1. Mach dir deinen Lieblingstee oder eine heiße Schokolade ☕",
-      "2. Kuschel dich in deine weichste Decke 🛋️",
-      "3. Klick unten auf den Button und schick mir sofort eine Notfall-Nachricht 📱",
-      "4. Ein echter Kuss und eine Riesen-Umarmung sind schon auf dem Weg zu dir!"
+      "1. Moch da dein Lieblingstee oder an Kakao ☕",
+      "2. Kuschel di in dei weichste Deck 🛋️",
+      "3. Klick unten auf den Button und schick ma sofort a Notfall-Nachricht 📱",
+      "4. A Kuss und a Riesen-Umarmung sind schon aufm Weg zu dir!"
     ],
-    bearMessage: "Gaaanz fest gedrückt! 🧸❤️ Alles wird gut, mein Schatz. Dein Simon denkt fest an dich!"
+    bearMessage: "Gaaanz fest gedrückt! 🧸❤️ Ois wird gut, mein Schatz. Dei Simon denkt fest an dich!"
   }
 };

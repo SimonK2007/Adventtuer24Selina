@@ -1334,13 +1334,43 @@
       });
     },
 
+        isQuizCompleted: function () {
+          var quizData = this.cfg && this.cfg.quiz;
+          var questions = (quizData && quizData.questions) || [];
+          if (!questions.length) return true;
+          var state = window.AdventStorage.getQuizState();
+          var answers = state.answers || {};
+          for (var i = 0; i < questions.length; i++) {
+            if (answers[i] !== questions[i].correctIndex) {
+              return false;
+            }
+          }
+          return true;
+        },
+
         // 7.4 Seite 4: Gutscheine (Smartphone-Tickets)
         renderVouchers: function () {
           var self = this;
           var list = this.cfg.vouchers || [];
           var container = document.getElementById('vouchers-mobile-list');
+          var lockedCard = document.getElementById('vouchers-locked-card');
+          var goToQuizBtn = document.getElementById('go-to-quiz-btn');
           if (!container) return;
 
+          if (!this.isQuizCompleted()) {
+            container.innerHTML = '';
+            container.classList.add('hidden');
+            if (lockedCard) lockedCard.classList.remove('hidden');
+            if (goToQuizBtn) {
+              goToQuizBtn.onclick = function () {
+                self.goToPage(5, true);
+              };
+            }
+            return;
+          }
+
+          if (lockedCard) lockedCard.classList.add('hidden');
+          container.classList.remove('hidden');
           container.innerHTML = '';
 
           list.forEach(function (v) {
@@ -1636,8 +1666,14 @@
               banner.classList.remove('hidden');
               var compTitle = banner.querySelector('.comp-title');
               var compMsg = banner.querySelector('.comp-msg');
+              var goToVouchersBtn = document.getElementById('go-to-vouchers-btn');
               if (compTitle) compTitle.textContent = quizData.completionTitle;
               if (compMsg) compMsg.textContent = quizData.completionMessage;
+              if (goToVouchersBtn) {
+                goToVouchersBtn.onclick = function () {
+                  self.goToPage(3, true);
+                };
+              }
             } else {
               banner.classList.add('hidden');
             }
@@ -1652,16 +1688,25 @@
           var state = window.AdventStorage.getQuizState();
           state.answers = state.answers || {};
           state.answers[qIndex] = optIndex;
+          var nowCompleted = true;
+          for (var i = 0; i < quizData.questions.length; i++) {
+            if (state.answers[i] !== quizData.questions[i].correctIndex) {
+              nowCompleted = false;
+              break;
+            }
+          }
+          state.completed = nowCompleted;
           window.AdventStorage.saveQuizState(state);
 
           if (isCorrect) {
             this.sound.playChime();
-            ParticleSystem.burst(30);
+            ParticleSystem.burst(nowCompleted ? 70 : 30);
           } else {
             this.sound.playTick();
           }
 
           this.renderQuiz();
+          this.renderVouchers();
         },
 
         // 7.7 Seite 7: Notfall-Knopf & Der Kuschelbär
